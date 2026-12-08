@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Расписание занятий МБУ ДО «Спортивная школа Майминского района»</title>
+<style>
+/* ===== Сервисный модуль: style.css (встроен для автономной работы) ===== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --blue-dark: #10315f;
+  --blue: #1f5fbf;
+  --blue-light: #e8f1fd;
+  --accent: #0a8fd6;
+  --text: #1c2b3a;
+  --bg: #ffffff;
+}
+body { font-family: 'Segoe UI', Arial, sans-serif; color: var(--text); background: var(--bg); line-height: 1.55; }
+.container { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+
+/* Шапка */
+header { position: sticky; top: 0; z-index: 100; background: var(--blue-dark); color: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.2); }
+.header-inner { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; }
+.logo .medal { font-size: 1.6rem; }
+.burger { display: none; background: none; border: 2px solid #fff; color: #fff; font-size: 1.4rem; border-radius: 8px; padding: 4px 12px; cursor: pointer; }
+nav ul { list-style: none; display: flex; gap: 6px; }
+nav a { color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 8px; transition: background .2s; }
+nav a:hover { background: rgba(255,255,255,.15); }
+.overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 98; }
+
+/* Главный экран */
+.hero { background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue) 60%, var(--accent) 100%); color: #fff; padding: 64px 0 56px; text-align: center; }
+.hero h1 { font-size: 2.1rem; margin-bottom: 12px; }
+.hero p { max-width: 640px; margin: 0 auto 28px; font-size: 1.08rem; opacity: .92; }
+.stats { display: flex; justify-content: center; gap: 34px; flex-wrap: wrap; margin-bottom: 30px; }
+.stat b { display: block; font-size: 1.9rem; }
+.stat span { font-size: .92rem; opacity: .85; }
+.btn { display: inline-block; background: #fff; color: var(--blue-dark); font-weight: 700; padding: 13px 34px; border-radius: 30px; text-decoration: none; border: none; font-size: 1rem; cursor: pointer; transition: transform .15s, box-shadow .15s; }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,.25); }
+
+/* Разделы */
+section { padding: 54px 0; }
+section:nth-of-type(even) { background: var(--blue-light); }
+h2 { text-align: center; font-size: 1.7rem; color: var(--blue-dark); margin-bottom: 6px; }
+.subtitle { text-align: center; color: #5a6b7d; margin-bottom: 30px; }
+
+/* Фильтры */
+.filters { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; margin-bottom: 28px; }
+.filters label { font-weight: 600; font-size: .92rem; color: var(--blue-dark); }
+.filters select { padding: 9px 14px; border: 2px solid var(--blue); border-radius: 8px; font-size: .95rem; background: #fff; color: var(--text); cursor: pointer; }
+.filters select.active-filter { box-shadow: 0 0 0 3px rgba(31,95,191,.25); }
+
+/* Карточки секций */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+.card { background: #fff; border-radius: 14px; padding: 22px; box-shadow: 0 3px 12px rgba(16,49,95,.12); transition: transform .2s; }
+.card:hover { transform: translateY(-4px); }
+.card .icon { font-size: 2.2rem; }
+.card h3 { color: var(--blue-dark); margin: 8px 0; }
+.card p { font-size: .94rem; color: #43525f; }
+.card .meta { margin: 12px 0; font-size: .9rem; }
+.card .meta span { display: block; }
+.card .btn-small { display: inline-block; margin-top: 6px; background: var(--blue); color: #fff; border: none; padding: 9px 20px; border-radius: 8px; cursor: pointer; font-size: .92rem; font-weight: 600; transition: background .2s; }
+.card .btn-small:hover { background: var(--blue-dark); }
+.empty { display: none; text-align: center; padding: 30px; background: #fff; border-radius: 14px; box-shadow: 0 3px 12px rgba(16,49,95,.12); }
+.empty button { margin-top: 12px; background: var(--blue); color: #fff; border: none; padding: 10px 24px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+
+/* Таблица расписания */
+.table-wrap { overflow-x: auto; background: #fff; border-radius: 14px; box-shadow: 0 3px 12px rgba(16,49,95,.12); }
+table { width: 100%; border-collapse: collapse; min-width: 560px; }
+th { background: var(--blue-dark); color: #fff; padding: 12px 14px; text-align: left; font-size: .95rem; }
+td { padding: 11px 14px; border-bottom: 1px solid #e3ecf7; font-size: .94rem; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--blue-light); }
+
+/* Тренеры */
+.coaches { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 18px; }
+.coach { background: #fff; border-radius: 14px; padding: 20px; text-align: center; box-shadow: 0 3px 12px rgba(16,49,95,.12); }
+.avatar { width: 64px; height: 64px; border-radius: 50%; background: var(--blue); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; font-weight: 700; margin: 0 auto 10px; }
+.coach b { display: block; color: var(--blue-dark); }
+.coach span { font-size: .88rem; color: #5a6b7d; display: block; margin-top: 4px; }
+
+/* Форма записи */
+.form-card { max-width: 520px; margin: 0 auto; background: #fff; border-radius: 14px; padding: 28px; box-shadow: 0 3px 12px rgba(16,49,95,.12); }
+.field { margin-bottom: 16px; }
+.field label { display: block; font-weight: 600; margin-bottom: 6px; font-size: .93rem; color: var(--blue-dark); }
+.field input, .field select { width: 100%; padding: 11px 14px; border: 2px solid #c8d8ee; border-radius: 8px; font-size: .98rem; transition: border-color .2s; }
+.field input:focus, .field select:focus { outline: none; border-color: var(--blue); }
+.field .error { display: none; color: #c0392b; font-size: .84rem; margin-top: 5px; }
+.field.invalid input, .field.invalid select { border-color: #c0392b; }
+.field.invalid .error { display: block; }
+.hint { font-size: .82rem; color: #7a8a99; margin-top: 5px; }
+#formSuccess { display: none; background: #e8f8ee; color: #1e7a3c; border: 2px solid #4caf6d; border-radius: 10px; padding: 14px; margin-top: 16px; font-weight: 600; text-align: center; }
+.btn-submit { width: 100%; background: var(--blue); color: #fff; border: none; padding: 14px; border-radius: 10px; font-size: 1.05rem; font-weight: 700; cursor: pointer; transition: background .2s; }
+.btn-submit:hover { background: var(--blue-dark); }
+.btn-submit:disabled { background: #8fb3e0; cursor: not-allowed; }
+
+/* Контакты */
+.contact-card { max-width: 560px; margin: 0 auto; background: var(--blue-dark); color: #fff; border-radius: 14px; padding: 30px; text-align: center; }
+.contact-card h3 { margin-bottom: 12px; font-size: 1.3rem; }
+.contact-card p { margin: 6px 0; opacity: .93; }
+
+footer { background: #0c2445; color: #cfe0f5; text-align: center; padding: 18px 0; font-size: .88rem; }
+
+/* Адаптивность от 320 пикселей */
+@media (max-width: 760px) {
+  .burger { display: block; }
+  nav { position: fixed; top: 0; right: -260px; width: 250px; height: 100%; background: var(--blue-dark); padding: 70px 20px 20px; transition: right .25s; z-index: 99; }
+  nav.open { right: 0; }
+  nav ul { flex-direction: column; gap: 4px; }
+  .hero h1 { font-size: 1.5rem; }
+  .stats { gap: 20px; }
+  .cards, .coaches { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container header-inner">
+    <div class="logo"><span class="medal">🏅</span> МБУ ДО «Спортивная школа Майминского района»</div>
+    <button class="burger" id="burger" onclick="toggleMenu()" aria-label="Меню">☰</button>
+    <nav id="nav">
+      <ul>
+        <li><a href="#sections">Секции</a></li>
+        <li><a href="#schedule">Расписание</a></li>
+        <li><a href="#coaches">Тренеры</a></li>
+        <li><a href="#signup">Записаться</a></li>
+        <li><a href="#contacts">Контакты</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+<div class="hero">
+  <div class="container">
+    <h1>Расписание занятий спортивной школы</h1>
+    <p>Выбери секцию по душе — баскетбол, волейбол, бокс, греко-римская борьба или художественная гимнастика. Запишись на пробное занятие онлайн!</p>
+    <div class="stats">
+      <div class="stat"><b>5</b><span>секций</span></div>
+      <div class="stat"><b>5</b><span>тренеров</span></div>
+      <div class="stat"><b>11</b><span>тренировок в неделю</span></div>
+    </div>
+    <a href="#signup" class="btn">Записаться на пробное занятие</a>
+  </div>
+</div>
+
+<section id="sections">
+  <div class="container">
+    <h2>Каталог секций</h2>
+    <p class="subtitle">Фильтруй секции по виду спорта и возрастной категории</p>
+    <div class="filters">
+      <div>
+        <label for="filterSport">Вид спорта</label><br>
+        <select id="filterSport" onchange="applyFilter()">
+          <option value="all">Все виды спорта</option>
+          <option value="Баскетбол">Баскетбол</option>
+          <option value="Волейбол">Волейбол</option>
+          <option value="Бокс">Бокс</option>
+          <option value="Греко-римская борьба">Греко-римская борьба</option>
+          <option value="Художественная гимнастика">Художественная гимнастика</option>
+        </select>
+      </div>
+      <div>
+        <label for="filterAge">Возрастная категория</label><br>
+        <select id="filterAge" onchange="applyFilter()">
+          <option value="all">Все возрасты</option>
+          <option value="6–9 лет">6–9 лет</option>
+          <option value="8–12 лет">8–12 лет</option>
+          <option value="10–14 лет">10–14 лет</option>
+          <option value="12–17 лет">12–17 лет</option>
+        </select>
+      </div>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="empty" id="emptyBlock">
+      <b>Занятия не найдены</b>
+      <p>По выбранным фильтрам секций нет. Попробуйте изменить параметры.</p>
+      <button onclick="resetFilters()">Сбросить фильтры</button>
+    </div>
+  </div>
+</section>
+
+<section id="schedule">
+  <div class="container">
+    <h2>Расписание тренировок</h2>
+    <p class="subtitle">Дни недели, время и место проведения занятий</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>День недели</th><th>Секция</th><th>Время</th><th>Место проведения</th></tr></thead>
+        <tbody id="scheduleBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="coaches">
+  <div class="container">
+    <h2>Наши тренеры</h2>
+    <p class="subtitle">Опытные педагоги дополнительного образования</p>
+    <div class="coaches" id="coachesBlock"></div>
+  </div>
+</section>
+
+<section id="signup">
+  <div class="container">
+    <h2>Запись на пробное занятие</h2>
+    <p class="subtitle">Заполни форму — и заявка сразу попадёт в школу</p>
+    <form class="form-card" id="signupForm" onsubmit="saveRequest(event)" novalidate>
+      <div class="field">
+        <label for="fSection">Секция</label>
+        <select id="fSection">
+          <option value="Баскетбол">Баскетбол</option>
+          <option value="Волейбол">Волейбол</option>
+          <option value="Бокс">Бокс</option>
+          <option value="Греко-римская борьба">Греко-римская борьба</option>
+          <option value="Художественная гимнастика">Художественная гимнастика</option>
+        </select>
+      </div>
+      <div class="field" id="fieldFio">
+        <label for="fFio">ФИО учащегося</label>
+        <input type="text" id="fFio" placeholder="Иванов Иван Иванович">
+        <div class="error">Укажите фамилию, имя и отчество (минимум два слова).</div>
+      </div>
+      <div class="field" id="fieldAge">
+        <label for="fAge">Возраст / класс</label>
+        <select id="fAge">
+          <option value="">— выберите —</option>
+          <option>6–9 лет</option><option>8–12 лет</option><option>10–14 лет</option><option>12–17 лет</option>
+        </select>
+        <div class="error">Выберите возрастную категорию.</div>
+      </div>
+      <div class="field" id="fieldPhone">
+        <label for="fPhone">Контактный телефон</label>
+        <input type="tel" id="fPhone" placeholder="+7 (___) ___-__-__">
+        <div class="error">Введите телефон в формате +7 (999) 123-45-67.</div>
+        <div class="hint">Например: +7 (913) 555-12-34</div>
+      </div>
+      <button type="submit" class="btn-submit" id="submitBtn">Отправить заявку</button>
+      <div id="formSuccess">Заявка успешно отправлена! 🎉</div>
+    </form>
+  </div>
+</section>
+
+<section id="contacts">
+  <div class="container">
+    <div class="contact-card">
+      <h3>МБУ ДО «Спортивная школа Майминского района»</h3>
+      <p>Адрес: Республика Алтай, Майминский район,<br>с. Майма, Спортивный переулок, д. 16</p>
+      <p>Телефон: <a href="tel:+73884421222" style="color:#fff;">8 (38844) 21-2-22</a></p>
+      <p>Приём заявок на пробные занятия ведётся круглосуточно через форму на сайте.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">© 2026 Расписание занятий МБУ ДО «Спортивная школа Майминского района». Автономная HTML-страница — работает без интернета.</div>
+</footer>
+
+<script>
+// ===== Данные о секциях, тренерах и расписании =====
+const SECTIONS = [
+  { name: "Баскетбол", icon: "🏀", age: "10–14 лет", trainer: "Петров А.С.",
+    desc: "Командная игра: ведение мяча, броски, тактика. Развивает координацию, выносливость и командный дух.",
+    place: "Игровой зал № 1" },
+  { name: "Волейбол", icon: "🏐", age: "10–14 лет", trainer: "Иванова Т.П.",
+    desc: "Подача, приём, передачи и нападающий удар. Учит взаимодействию в команде и быстрой реакции.",
+    place: "Игровой зал № 2" },
+  { name: "Бокс", icon: "🥊", age: "12–17 лет", trainer: "Соколов В.Н.",
+    desc: "Техника ударов, работа на мешке, ОФП и спарринги. Воспитывает дисциплину и уверенность в себе.",
+    place: "Борцовский зал" },
+  { name: "Греко-римская борьба", icon: "🤼", age: "8–12 лет", trainer: "Кузнецов Д.А.",
+    desc: "Базовые приёмы, мосты, партер и борьба в стойке. Классическая школа силы и баланса.",
+    place: "Борцовский зал" },
+  { name: "Художественная гимнастика", icon: "🤸", age: "6–9 лет", trainer: "Белова М.С.",
+    desc: "Гибкость, пластика, работа с предметами (скакалка, обруч, лента) и выступления на соревнованиях.",
+    place: "Гимнастический зал" }
+];
+
+const SCHEDULE = [
+  { day: "Понедельник", section: "Баскетбол", time: "15:00–16:30", place: "Игровой зал № 1" },
+  { day: "Понедельник", section: "Художественная гимнастика", time: "16:00–17:30", place: "Гимнастический зал" },
+  { day: "Вторник", section: "Волейбол", time: "15:00–16:30", place: "Игровой зал № 2" },
+  { day: "Вторник", section: "Бокс", time: "17:00–18:30", place: "Борцовский зал" },
+  { day: "Среда", section: "Баскетбол", time: "15:00–16:30", place: "Игровой зал № 1" },
+  { day: "Среда", section: "Греко-римская борьба", time: "17:00–18:30", place: "Борцовский зал" },
+  { day: "Четверг", section: "Волейбол", time: "15:00–16:30", place: "Игровой зал № 2" },
+  { day: "Четверг", section: "Художественная гимнастика", time: "16:00–17:30", place: "Гимнастический зал" },
+  { day: "Пятница", section: "Бокс", time: "16:00–17:30", place: "Борцовский зал" },
+  { day: "Пятница", section: "Греко-римская борьба", time: "17:30–19:00", place: "Борцовский зал" },
+  { day: "Суббота", section: "Художественная гимнастика", time: "10:00–11:30", place: "Стадион (открытая площадка)" }
+];
+
+// ===== Управляющий модуль: script.js =====
+
+// renderSchedule() — отрисовка каталога секций, расписания и тренеров
+function renderSchedule() {
+  const cards = document.getElementById("cards");
+  cards.innerHTML = SECTIONS.map(s =>
+    `<div class="card" data-sport="${s.name}" data-age="${s.age}">
+      <div class="icon">${s.icon}</div>
+      <h3>${s.name}</h3>
+      <p>${s.desc}</p>
+      <div class="meta">
+        <span>👦 Возраст: <b>${s.age}</b></span>
+        <span>👤 Тренер: <b>${s.trainer}</b></span>
+      </div>
+      <button class="btn-small" onclick="goToSignup('${s.name}')">Записаться</button>
+    </div>`).join("");
+
+  document.getElementById("scheduleBody").innerHTML = SCHEDULE.map(r =>
+    `<tr><td>${r.day}</td><td>${r.section}</td><td>${r.time}</td><td>${r.place}</td></tr>`).join("");
+
+  document.getElementById("coachesBlock").innerHTML = SECTIONS.map(s => {
+    const initials = s.trainer.split(" ").map(w => w[0]).slice(0, 2).join("");
+    return `<div class="coach"><div class="avatar">${initials}</div>
+      <b>${s.trainer}</b><span>${s.name}</span></div>`;
+  }).join("");
+}
+
+// applyFilter() — фильтрация секций по виду спорта и возрастной категории
+function applyFilter() {
+  const sport = document.getElementById("filterSport").value;
+  const age = document.getElementById("filterAge").value;
+  document.getElementById("filterSport").classList.toggle("active-filter", sport !== "all");
+  document.getElementById("filterAge").classList.toggle("active-filter", age !== "all");
+
+  let visible = 0;
+  document.querySelectorAll("#cards .card").forEach(card => {
+    const ok = (sport === "all" || card.dataset.sport === sport) &&
+               (age === "all" || card.dataset.age === age);
+    card.style.display = ok ? "" : "none";
+    if (ok) visible++;
+  });
+  document.getElementById("emptyBlock").style.display = visible ? "none" : "block";
+}
+
+// resetFilters() — сброс фильтров (блок «Занятия не найдены»)
+function resetFilters() {
+  document.getElementById("filterSport").value = "all";
+  document.getElementById("filterAge").value = "all";
+  applyFilter();
+}
+
+// validateForm() — проверка корректности данных формы записи
+function validateForm() {
+  const fio = document.getElementById("fFio").value.trim();
+  const age = document.getElementById("fAge").value;
+  const phone = document.getElementById("fPhone").value.trim();
+  const phoneRe = /^\+?[0-9][0-9\s\-()]{9,17}$/;   // регулярное выражение формата телефона
+  let ok = true;
+
+  const fioOk = fio.split(/\s+/).length >= 2 && fio.length >= 5;
+  markField("fieldFio", fioOk); ok = ok && fioOk;
+  markField("fieldAge", age !== ""); ok = ok && (age !== "");
+  markField("fieldPhone", phoneRe.test(phone)); ok = ok && phoneRe.test(phone);
+  return ok;
+}
+
+function markField(id, valid) {
+  document.getElementById(id).classList.toggle("invalid", !valid);
+}
+
+// saveRequest() — сохранение заявки в localStorage с защитой от дублей
+function saveRequest(event) {
+  event.preventDefault();
+  if (!validateForm()) return;
+
+  const btn = document.getElementById("submitBtn");
+  btn.disabled = true;                       // блокировка кнопки от повторного нажатия
+
+  const request = {
+    section: document.getElementById("fSection").value,
+    fio: document.getElementById("fFio").value.trim(),
+    age: document.getElementById("fAge").value,
+    phone: document.getElementById("fPhone").value.trim(),
+    created: new Date().toLocaleString("ru-RU"),
+    status: "Новая"
+  };
+  const list = JSON.parse(localStorage.getItem("requests") || "[]");
+  list.push(request);
+  localStorage.setItem("requests", JSON.stringify(list));
+
+  setTimeout(() => {
+    document.getElementById("formSuccess").style.display = "block";
+    document.getElementById("signupForm").reset();
+    btn.disabled = false;
+    setTimeout(() => document.getElementById("formSuccess").style.display = "none", 4000);
+  }, 600);
+}
+
+// goToSignup() — переход к форме с выбором секции
+function goToSignup(name) {
+  document.getElementById("fSection").value = name;
+  document.getElementById("signup").scrollIntoView({ behavior: "smooth" });
+}
+
+// toggleMenu() — управление мобильным меню
+function toggleMenu() {
+  document.getElementById("nav").classList.toggle("open");
+  const overlay = document.getElementById("overlay");
+  overlay.style.display = overlay.style.display === "block" ? "none" : "block";
+}
+
+// Инициализация страницы
+document.addEventListener("DOMContentLoaded", renderSchedule);
+</script>
+</body>
+</html>
